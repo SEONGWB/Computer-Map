@@ -10,7 +10,7 @@
 }
 .back {
   display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px 0 10px; border-radius: 12px;
-  color: var(--text); text-decoration: none; font-size: 14px;
+  color: var(--text); text-decoration: none; font-size: 15px;
   border: 1px solid hsl(var(--h) calc(95% * var(--sat)) 85% / 0.18); background: hsl(var(--h) calc(38% * var(--sat)) 10% / 0.5); backdrop-filter: blur(8px);
   transition: border-color 0.3s, background-color 0.3s;
 }
@@ -76,7 +76,7 @@
 .mb-edge { fill: none; stroke: hsl(var(--h) calc(92% * var(--sat)) 76% / 0.16); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .trace { fill: none; stroke: hsl(var(--h) calc(90% * var(--sat)) 66% / 0.28); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .hole { fill: #05040a; stroke: hsl(var(--h) calc(92% * var(--sat)) 76% / 0.35); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.silk { font-size: 9px; letter-spacing: 0.2em; fill: hsl(var(--h) calc(95% * var(--sat)) 85% / 0.3); font-weight: 600; }
+.silk { font-size: 10px; letter-spacing: 0.2em; fill: hsl(var(--h) calc(95% * var(--sat)) 85% / 0.3); font-weight: 600; }
 
 /* 장식 (상호작용 없음) */
 .decor { pointer-events: none; opacity: 0.75; }
@@ -99,7 +99,7 @@
 /* 부품 디테일 */
 .chip { fill: hsl(var(--h) calc(45% * var(--sat)) 22%); stroke: hsl(var(--h) calc(95% * var(--sat)) 85% / 0.5); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .sticker { fill: hsl(var(--h) calc(45% * var(--sat)) 22%); stroke: hsl(var(--h) calc(95% * var(--sat)) 85% / 0.4); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.mini { font-size: 8px; font-weight: 700; letter-spacing: 0.12em; fill: var(--lav); }
+.mini { font-size: 9.5px; font-weight: 700; letter-spacing: 0.12em; fill: var(--lav); }
 .mini--lg { font-size: 14px; }
 .socket { fill: hsl(var(--h) calc(44% * var(--sat)) 10%); }
 .ihs { fill: hsl(var(--h) calc(45% * var(--sat)) 23%); }
@@ -164,7 +164,7 @@ body:not(.is-entering) .tag__in { animation: fadeIn 0.7s ease forwards; animatio
 .tag__dot { fill: var(--lav); }
 .tag__ring { fill: none; stroke: var(--lav); stroke-width: 1.5; vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: center; animation: ring 2.4s ease-out infinite; }
 @keyframes ring { 0% { transform: scale(1); opacity: 0.9; } 100% { transform: scale(4.5); opacity: 0; } }
-.tag__en { text-anchor: middle; font-size: 10px; font-weight: 700; letter-spacing: 0.24em; fill: var(--lav); fill-opacity: 0.7; transition: fill-opacity 0.3s; }
+.tag__en { text-anchor: middle; font-size: 11px; font-weight: 700; letter-spacing: 0.24em; fill: var(--lav); fill-opacity: 0.7; transition: fill-opacity 0.3s; }
 .tag__ko { text-anchor: middle; font-size: 18px; font-weight: 700; fill: var(--text); fill-opacity: 0.75; transition: fill 0.3s, fill-opacity 0.3s; }
 .tag.is-hot .tag__ko, .tag.is-sel .tag__ko { fill: var(--lav-hi); fill-opacity: 1; }
 .tag.is-hot .tag__en, .tag.is-sel .tag__en { fill-opacity: 1; }
@@ -184,7 +184,7 @@ body:not(.is-entering) .tag__in { animation: fadeIn 0.7s ease forwards; animatio
 .panel__list .n { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .panel__list svg { margin-left: auto; color: var(--muted); transition: transform 0.3s var(--ease), color 0.3s; }
 .panel__list a:hover svg { color: var(--lav); transform: translateX(3px); }
-.panel__note { margin: 24px 0 0; font-size: 12px; color: var(--muted); }
+.panel__note { margin: 24px 0 0; font-size: 14px; color: var(--muted); }
 
 /* ---------- Mobile ---------- */
 @media (max-width: 760px) {
