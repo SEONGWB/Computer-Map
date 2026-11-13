@@ -227,3 +227,12 @@ body.has-tours .board, body.has-tours.scene-page .board { max-height: calc(100sv
 /* 하드웨어 장면: 흐름이 지나는 바닥 배선 (항상 흐리게 깔려 있음) */
 .auto-trace { fill: none; stroke: hsl(var(--h) calc(80% * var(--sat)) 72% / 0.28); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; pointer-events: none; }
 html.kb-reduce .tour-ripple { animation: none; }
+
+/* ----- 넓은 화면(1080p 이상): 흐름 패널을 통째로 1.2배 키움 ----- */
+/* zoom은 위치·너비도 같이 키우므로 원래 자리(위 86 · 오른쪽 24 · 아래 24)에 맞게 나눠 둠 → 실제 너비 약 427px */
+@media (min-width: 1600px) and (min-height: 760px) {
+  .tours { zoom: 1.2; top: calc(86px / 1.2); right: calc(24px / 1.2); bottom: calc(24px / 1.2); }
+  .has-tours .hw-stage { padding-right: 444px; }
+  body.has-tours .board, body.has-tours.scene-page .board { width: min(calc(100vw - 472px), calc((100svh - 130px) * 1.81)); }
+  .has-tours .hint { right: 452px; }
+}

@@ -120,7 +120,7 @@
     tile(674, R1, 238, RH, ln('TEXT', 'METHOD AREA', 'CODE OBJECTS'), '코드 영역', 'rtf-region') +
     lg(cellsOf(cC, k => k % 7 === 3) + pcRun([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 4, 5, 6, 7].map(k => cC[k]), 6.4) + `<text class="ofl-seg-k" x="686" y="${R1 + 98}">기계어 · PC가 다음 명령을 가리켜요</text>`,
       cellsOf(cJ, () => false) + pcRun([0, 1, 2, 3, 4, 5, 6, 7].map(k => cJ[k]), 4) +
-        `<rect class="rtf-jit" x="800" y="${R1 + 36}" width="100" height="40" rx="5"><animate attributeName="opacity" values="0.55;1;0.55" dur="2s" repeatCount="indefinite"/></rect><text class="ofl-seg-t" x="808" y="${R1 + 52}">JIT CACHE</text><text class="ofl-seg-k" x="808" y="${R1 + 68}">뜨거운 코드 → 기계어</text>` +
+        `<rect class="rtf-jit" x="796" y="${R1 + 36}" width="110" height="40" rx="5"><animate attributeName="opacity" values="0.55;1;0.55" dur="2s" repeatCount="indefinite"/></rect><text class="ofl-seg-t" x="804" y="${R1 + 52}">JIT CACHE</text><text class="ofl-seg-k" x="804" y="${R1 + 68}">뜨거운 코드 → 기계어</text>` +
         `<text class="ofl-seg-k" x="686" y="${R1 + 98}">.class 바이트코드 · 하나씩 꺼내 감</text>`,
       cellsOf(cP, k => k === 5) + pcRun(cP, 7.2) + `<text class="ofl-seg-k" x="686" y="${R1 + 98}">.pyc 바이트코드 · 하나씩 꺼내 감</text>`),
     { cls: 'rtf-code-part' });
@@ -139,7 +139,7 @@
   // 가비지 컬렉터
   const gc = part('gc', 5, tile(446, R1, 210, RH, ln('free()', 'G1 GC', 'REFCOUNT + GC'), ln('직접 해제', '가비지 컬렉터', '참조 카운트')) +
     lg(`<text class="rtf-big" x="458" y="${R1 + 56}">GC 없음</text><text class="ofl-seg-k" x="458" y="${R1 + 76}">다 쓴 메모리는 free()로 직접</text>`,
-      ['MARK', 'SWEEP', 'COMPACT'].map((n, k) => `<rect class="cell${k === 1 ? ' cell--hi' : ''}" x="${458 + k * 64}" y="${R1 + 40}" width="58" height="30" rx="4"/><text class="ofl-seg-t" x="${487 + k * 64}" y="${R1 + 59}" text-anchor="middle">${n}</text>`).join('') + `<text class="ofl-seg-k" x="458" y="${R1 + 92}">젊은 객체부터 자주 검사 (세대별)</text>`,
+      ['MARK', 'SWEEP', 'COMPACT'].map((n, k) => `<rect class="cell${k === 1 ? ' cell--hi' : ''}" x="${458 + k * 64}" y="${R1 + 40}" width="58" height="30" rx="4"/><text class="ofl-seg-t" x="${487 + k * 64}" y="${R1 + 59}" text-anchor="middle" style="letter-spacing:.04em">${n}</text>`).join('') + `<text class="ofl-seg-k" x="458" y="${R1 + 92}">젊은 객체부터 자주 검사 (세대별)</text>`,
       `<text class="ofl-seg-t" x="458" y="${R1 + 54}">ref 0 → 즉시 해제</text><text class="ofl-seg-k" x="458" y="${R1 + 72}">서로 가리키는 순환만</text><text class="ofl-seg-k" x="458" y="${R1 + 88}">따로 GC가 정리</text>`), { cls: 'na-c' });
 
   /* ---------- 스택: 함수 호출마다 한 칸 (calc는 불렸다 끝났다 반복) ---------- */
