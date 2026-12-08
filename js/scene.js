@@ -338,12 +338,12 @@
         `<button class="vnav vnav--prev" data-move="-1" aria-label="이전"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>` +
         `<button class="vnav vnav--next" data-move="1" aria-label="다음"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>` +
         `<div class="modal__body"><p class="modal__en"></p><h2 class="modal__title" id="mTitle"></h2>` +
-        `<div class="panel__chips modal__chips"></div><div class="modal__main"></div><div class="modal__lists"></div></div></div>`;
+        `<div class="panel__chips modal__chips"></div><div class="modal__main"></div><div class="modal__lists"></div>` +
+        `<article class="reader" aria-live="polite"></article></div></div>`;
       document.body.appendChild(modal);
       const m = sel => modal.querySelector(sel);
       const mSvg = m('.modal__svg');
       const arrow = '<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
-      const note = '<p class="panel__note">※ 주제 목록은 예시예요. 3단계에서 실제 내용으로 채웁니다.</p>';
       const wait = ms => new Promise(r => setTimeout(r, ms));
       let flown = [];
 
@@ -479,6 +479,80 @@
         stopPlay();
       }
 
+      /* ----- 주제 읽기: 오른쪽 칸이 글 보기로 바뀜 (글은 content/<화면>/<부품>/<번호>.md) ----- */
+      const Reader = (() => {
+        const PAGE = (location.pathname.split('/').pop() || 'index').replace(/\.html$/, '') || 'index';
+        const key = (id, i) => `${PAGE}/${id}/${String(i + 1).padStart(2, '0')}`;
+        let list = null; // 다 쓴 주제 목록 (content/index.json). 못 읽으면 모두 열어 둠
+        const ready = (id, i) => !list || list.has(key(id, i));
+        fetch('content/index.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null)
+          .then(a => { if (Array.isArray(a)) list = new Set(a); }).catch(() => {});
+        const cache = new Map();
+        const text = (id, i) => {
+          const k = key(id, i);
+          if (!ready(id, i)) return Promise.resolve(null); // 아직 안 쓴 주제는 요청하지 않음
+          if (!cache.has(k)) cache.set(k, fetch(`content/${k}.md`, { cache: 'no-cache' }).then(r => r.ok ? r.text() : null).catch(() => null));
+          return cache.get(k);
+        };
+        return { ready, text, anyReady: (id, n) => !!list && [...Array(n).keys()].some(i => ready(id, i)) };
+      })();
+      // 아주 작은 마크다운: ## 제목, 문단, - / 1. 목록, > 핵심, ``` 코드, **굵게**, `코드`
+      const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const inline = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      function md(src) {
+        const out = [], lines = src.replace(/\r/g, '').split('\n');
+        const li = /^(-|\d+\.)\s+/;
+        let i = 0;
+        while (i < lines.length) {
+          const l = lines[i];
+          if (!l.trim()) { i++; continue; }
+          if (l.startsWith('```')) {
+            const buf = []; i++;
+            while (i < lines.length && !lines[i].startsWith('```')) buf.push(lines[i++]);
+            i++; out.push(`<pre><code>${esc(buf.join('\n'))}</code></pre>`); continue;
+          }
+          const h = l.match(/^(#{2,3})\s+(.*)/);
+          if (h) { out.push(`<h${h[1].length + 1}>${inline(h[2])}</h${h[1].length + 1}>`); i++; continue; }
+          if (/^>\s?/.test(l)) {
+            const buf = []; while (i < lines.length && /^>\s?/.test(lines[i])) buf.push(lines[i++].replace(/^>\s?/, ''));
+            out.push(`<aside class="reader__key">${inline(buf.join(' '))}</aside>`); continue;
+          }
+          if (li.test(l)) {
+            const ord = /^\d/.test(l), buf = [];
+            while (i < lines.length && li.test(lines[i])) buf.push(`<li>${inline(lines[i++].replace(li, ''))}</li>`);
+            out.push(ord ? `<ol>${buf.join('')}</ol>` : `<ul>${buf.join('')}</ul>`); continue;
+          }
+          const buf = [];
+          while (i < lines.length && lines[i].trim() && !/^(#{2,3}\s|>|```|-\s|\d+\.\s)/.test(lines[i])) buf.push(lines[i++]);
+          out.push(`<p>${inline(buf.join(' '))}</p>`);
+        }
+        return out.join('');
+      }
+      let reading = null;
+      async function openTopic(i) {
+        const t = T[selected]; if (!t?.topics) return;
+        stopPlay(); typeFinish?.();
+        i = Math.max(0, Math.min(t.topics.length - 1, i));
+        const id = selected, token = reading = { id, i }, n = t.topics.length, nn = k => String(k + 1).padStart(2, '0');
+        m('.reader').innerHTML =
+          `<button class="reader__back" data-unread>${ICON.prev}${t.ko} 설명으로</button>` +
+          `<p class="reader__eyebrow">${t.en} · 주제 ${nn(i)} / ${nn(n - 1)}</p>` +
+          `<h2 class="reader__title">${t.topics[i]}</h2><div class="reader__body"><p class="reader__wait">불러오는 중…</p></div>` +
+          `<nav class="reader__nav"><button data-topic-move="-1"${i <= 0 ? ' disabled' : ''}>${ICON.prev}<span><small>이전 주제</small>${i > 0 ? t.topics[i - 1] : ''}</span></button>` +
+          `<button data-topic-move="1"${i >= n - 1 ? ' disabled' : ''}><span><small>다음 주제</small>${i < n - 1 ? t.topics[i + 1] : ''}</span>${ICON.next}</button></nav>`;
+        modal.classList.add('is-reading');
+        m('.modal__body').scrollTop = 0;
+        const src = await Reader.text(id, i);
+        if (reading !== token) return;
+        m('.reader__body').innerHTML = src ? md(src.replace(/^#\s.*\n/, ''))
+          : `<p class="reader__todo">이 주제는 아직 준비 중이에요. 왼쪽 그림과 부품 설명으로 먼저 감을 잡아 두세요.</p>`;
+      }
+      function closeTopic() {
+        if (!reading) return;
+        reading = null; modal.classList.remove('is-reading');
+        m('.reader').innerHTML = '';
+      }
+
       function fillText(id) {
         const t = T[id];
         m('.modal__en').innerHTML = `${t.en}${t.kind === 'concept' ? '<span class="modal__kind">개념 · 구조</span>' : ''}`;
@@ -498,9 +572,9 @@
         }
         if (t.topics && !t.children) {
           const list = `<ol class="panel__list modal__list">` +
-            t.topics.map((x, i) => `<li style="--i:${i}"><a href="#"><span class="n">${String(i + 1).padStart(2, '0')}</span>${x}${arrow}</a></li>`).join('') + `</ol>`;
-          html += t.spots ? `<details class="more"><summary>다룰 주제 <em>${t.topics.length}</em></summary>${list}${note}</details>`
-            : `<p class="modal__label">다룰 주제</p>${list}${note}`;
+            t.topics.map((x, i) => `<li style="--i:${i}"><a href="#" data-topic="${i}"${Reader.ready(id, i) ? '' : ' class="is-todo"'}><span class="n">${String(i + 1).padStart(2, '0')}</span>${x}${Reader.ready(id, i) ? '' : '<em class="todo">준비 중</em>'}${arrow}</a></li>`).join('') + `</ol>`;
+          html += t.spots ? `<details class="more"${Reader.anyReady(id, t.topics.length) ? ' open' : ''}><summary>다룰 주제 <em>${t.topics.length}</em></summary>${list}</details>`
+            : `<p class="modal__label">다룰 주제</p>${list}`;
         }
         m('.modal__lists').innerHTML = html;
       }
@@ -522,6 +596,7 @@
         clearTimeout(explodeTimer); clearTimeout(introTimer);
         selected = id; mark('is-sel', id);
         m('.arrive-box')?.remove();
+        closeTopic();
         fillText(id);
         flown.forEach(p => p.classList.remove('is-flying'));
         const parts = partsFor(id);
@@ -561,6 +636,7 @@
           mSvg.style.transition = 'none'; mSvg.style.transform = ''; mSvg.style.opacity = '';
           parts.forEach(p => p.classList.remove('is-flying'));
           flown = [];
+          closeTopic();
         }, reduced ? 0 : 480);
         selected = null; mark('is-sel', null);
         hint.textContent = baseHint; hint.classList.remove('is-on');
@@ -584,6 +660,11 @@
         const sp = e.target.closest('.modal__svg [data-spot]');
         if (sp) { stopPlay(); const k = +sp.dataset.spot; return select(cur === k ? -1 : k); }
         if (e.target.closest('.card')) return typeFinish?.();
+        const tp = e.target.closest('[data-topic]');
+        if (tp) { e.preventDefault(); return openTopic(+tp.dataset.topic); }
+        const tm = e.target.closest('[data-topic-move]');
+        if (tm && reading) return openTopic(reading.i + +tm.dataset.topicMove);
+        if (e.target.closest('[data-unread]')) return closeTopic();
         if (e.target.closest('.modal__list a')) e.preventDefault();
       });
       // 그림 위에 올리면 미리 강조만 (설명은 누를 때 바뀜)
@@ -594,7 +675,8 @@
       });
       m('.modal__visual').addEventListener('pointerleave', () => { if (!modal.hidden) setSpot(cur >= 0 ? cur : null); });
       addEventListener('keydown', e => {
-        if (e.key === 'Escape') return closeDetail();
+        if (e.key === 'Escape') return reading ? closeTopic() : closeDetail();
+        if (reading && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); return openTopic(reading.i + (e.key === 'ArrowRight' ? 1 : -1)); }
         if (modal.hidden || !T[selected]?.spots) return;
         if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); stopPlay(); select(cur + (e.key === 'ArrowRight' ? 1 : -1)); }
       });
