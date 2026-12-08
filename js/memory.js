@@ -83,7 +83,7 @@
 
   /* ---------- 계층 피라미드 ---------- */
   const NAMES = { disk: 'DISK', ram: 'RAM', cache: 'CACHE', reg: 'REG' };
-  const pyramid = S.stack({ ids: LEVELS, x: -250, y: -190, w: 200, h: 14, gap: 30, shrink: 44, i0: 0, label: id => NAMES[id] });
+  const pyramid = S.stack({ ids: LEVELS, x: -250, y: -190, w: 200, h: 14, gap: 30, shrink: 44, i0: 0, label: id => NAMES[id], labelAt: 'front' });
   const levelTags = S.sideTags([...LEVELS].reverse().map(id => ({ id, a: pyramid.leftAnchors[id], lx: 150, n: T[id].short })), 'left');
   // 속도/용량 화살표
   const scale = (() => {

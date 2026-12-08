@@ -188,7 +188,7 @@
     };
 
     // 층 쌓기(탑/피라미드): ids는 아래 → 위 순서
-    const stack = ({ ids, x, y, w, d = w, h = 10, gap = 24, shrink = 0, i0 = 3, label = n => '' }) => {
+    const stack = ({ ids, x, y, w, d = w, h = 10, gap = 24, shrink = 0, i0 = 3, label = n => '', labelAt = 'back' }) => {
       let s = ''; const anchors = {}, leftAnchors = {};
       ids.forEach((id, k) => {
         const z0 = k * gap, ww = w - k * shrink, dd = d - k * shrink;
@@ -197,7 +197,10 @@
         const lab = label(id, k);
         s += part(id, i0 + k * 0.4,
           g.box(xx, yy, ww, dd, z0, h, 'layer-top', `fill:hsl(var(--h) calc(55% * var(--sat)) ${light}%)`) +
-          (lab ? g.top(z0 + h, `<text class="layer-num" x="${xx + 8}" y="${yy + 20}">${lab}</text>`) : ''),
+          (lab ? g.top(z0 + h, labelAt === 'front'
+            // 위층에 가리지 않는 앞쪽 테두리 띠에 이름을 둠
+            ? `<text class="layer-num layer-num--front" x="${xx + ww / 2}" y="${yy + dd - 7}" text-anchor="middle">${lab}</text>`
+            : `<text class="layer-num" x="${xx + 8}" y="${yy + 20}">${lab}</text>`) : ''),
           { cls: 'layer', lift: true, hit: g.hit(xx, yy, ww, dd, z0, z0 + gap) });
         anchors[id] = g.P(xx + ww, yy + dd / 2, z0 + h / 2);
         leftAnchors[id] = g.P(xx, yy + dd, z0 + h / 2);
